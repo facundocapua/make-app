@@ -122,20 +122,23 @@ export const updateEventPictureAction = async (eventId: EventType['id'], picture
     throw new Error('Invalid picture URL')
   }
 
+  let saved = false
   try {
     const { id: calendarId } = await getCalendar({ name: CALENDAR_NAME, accessToken: String(accessToken) })
     const event = await getEvent({ calendarId, eventId, accessToken: String(accessToken) })
     const eventData = generateEventObject({ ...event, picture })
     await updateEvent({ calendarId, event: { id: eventId, ...eventData }, accessToken: String(accessToken) })
-
-    await setNotification({ type: 'success', message: 'Imagen subida correctamente' })
+    saved = true
   } catch (e) {
     console.error(e)
     // The file is already in the bucket, and without this no event would ever point to it
     await deleteOrphanedPicture(key)
-    await setNotification({ type: 'error', message: 'Error al subir la imagen' })
   }
 
+  // Outside the try, so a failure here can't delete a picture the event already points to
+  await setNotification(saved
+    ? { type: 'success', message: 'Imagen subida correctamente' }
+    : { type: 'error', message: 'Error al subir la imagen' })
   redirect(`/event/${eventId}`)
 }
 

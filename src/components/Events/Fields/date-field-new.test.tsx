@@ -8,8 +8,8 @@ afterEach(cleanup)
 // 10:00 in Argentina
 const date = '2026-05-01T13:00:00.000Z'
 
-const startEditing = (onChange = vi.fn()) => {
-  const { container } = render(<DateField date={date} onChange={onChange} />)
+const startEditing = (onChange = vi.fn(), initialDate = date) => {
+  const { container } = render(<DateField date={initialDate} onChange={onChange} />)
   fireEvent.click(screen.getByText(/1 may/i))
   const dateInput = container.querySelector('input[type=date]') as HTMLInputElement
   const timeSelect = screen.getByRole('combobox') as HTMLSelectElement
@@ -45,6 +45,13 @@ describe('DateField', () => {
 
   it('does not save when nothing changed', () => {
     const { onChange, confirm } = startEditing()
+    confirm()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('does not save an event created in Google Calendar when nothing changed', () => {
+    // Google Calendar writes the same instant with an offset instead of in UTC
+    const { onChange, confirm } = startEditing(vi.fn(), '2026-05-01T10:00:00-03:00')
     confirm()
     expect(onChange).not.toHaveBeenCalled()
   })
