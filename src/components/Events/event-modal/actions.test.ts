@@ -152,6 +152,15 @@ describe('updateEventPictureAction', () => {
     expect(redirect).toHaveBeenCalledWith('/event/e1')
   })
 
+  it('keeps the file when the notification fails after saving', async () => {
+    vi.mocked(setNotification).mockRejectedValue(new Error('cookies unavailable'))
+
+    await expect(updateEventPictureAction('e1', PICTURE)).rejects.toThrow('cookies unavailable')
+
+    expect(getSavedRecord().picture).toBe(PICTURE)
+    expect(sendMock).not.toHaveBeenCalled()
+  })
+
   it('rejects a URL outside the bucket without deleting anything', async () => {
     await expect(updateEventPictureAction('e1', 'https://evil.example/x.png')).rejects.toThrow('Invalid picture URL')
     expect(sendMock).not.toHaveBeenCalled()

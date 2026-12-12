@@ -13,7 +13,11 @@ export default function DateField ({ date, onChange }: Props) {
   const [onlyDate, setOnlyDate] = useState(formatDateComputer(date))
   const [onlyTime, setOnlyTime] = useState(formatTime(date))
 
-  const { editing, setNewValue, handleShowInput, handleConfirm } = useEditInline({ value: date, onChange })
+  // Events created in Google Calendar keep an offset (-03:00), while the field produces UTC,
+  // so both are compared in UTC or confirming an unchanged date would save it
+  const instant = new Date(date)
+  const value = Number.isNaN(instant.getTime()) ? date : instant.toISOString()
+  const { editing, setNewValue, handleShowInput, handleConfirm } = useEditInline({ value, onChange })
 
   useEffect(() => {
     const newDate = zonedDateTime(onlyDate, onlyTime)
